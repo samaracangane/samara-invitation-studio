@@ -82,7 +82,7 @@ export async function checkout(input: { orderId: string; accessToken: string; in
       name: input.customerName,
       email: input.customerEmail,
       cpfCnpj: input.customerCpfCnpj,
-      phone: input.customerWhatsapp.replace(/\\D/g, ''),
+      phone: input.customerWhatsapp.replace(/\D/g, ''),
     },
     installment: { maxInstallmentCount: 12 },
   }));
