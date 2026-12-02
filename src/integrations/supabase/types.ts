@@ -19,6 +19,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           user_id: string
@@ -35,6 +36,7 @@ export type Database = {
           id: string
           order_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -61,6 +63,7 @@ export type Database = {
           image_url: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           image_url: string
@@ -75,21 +78,22 @@ export type Database = {
       }
       invite_designs: {
         Row: {
-          design_json: Json
+          design_json: NonNullable<Json>
           id: string
           invite_id: string
           order_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          design_json?: Json
+          design_json?: NonNullable<Json>
           id?: string
           invite_id: string
           order_id: string
           updated_at?: string
         }
         Update: {
-          design_json?: Json
+          design_json?: NonNullable<Json>
           id?: string
           invite_id?: string
           order_id?: string
@@ -111,7 +115,7 @@ export type Database = {
           checkout_url: string | null
           created_at: string
           description: string
-          fields: Json
+          fields: NonNullable<Json>
           id: string
           image_url: string | null
           image_urls: string[]
@@ -124,12 +128,13 @@ export type Database = {
           updated_at: string
           video_url: string | null
         }
+        ComputedFields: never
         Insert: {
           category: string
           checkout_url?: string | null
           created_at?: string
           description?: string
-          fields?: Json
+          fields?: NonNullable<Json>
           id?: string
           image_url?: string | null
           image_urls?: string[]
@@ -147,7 +152,7 @@ export type Database = {
           checkout_url?: string | null
           created_at?: string
           description?: string
-          fields?: Json
+          fields?: NonNullable<Json>
           id?: string
           image_url?: string | null
           image_urls?: string[]
@@ -175,7 +180,7 @@ export type Database = {
           customer_name: string | null
           customer_photo_path: string | null
           customer_whatsapp: string | null
-          event_details: Json
+          event_details: NonNullable<Json>
           final_image_path: string | null
           final_pdf_path: string | null
           final_video_path: string | null
@@ -195,6 +200,7 @@ export type Database = {
           provider_payment_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_token_hash?: string | null
           amount_cents: number
@@ -207,7 +213,7 @@ export type Database = {
           customer_name?: string | null
           customer_photo_path?: string | null
           customer_whatsapp?: string | null
-          event_details?: Json
+          event_details?: NonNullable<Json>
           final_image_path?: string | null
           final_pdf_path?: string | null
           final_video_path?: string | null
@@ -239,7 +245,7 @@ export type Database = {
           customer_name?: string | null
           customer_photo_path?: string | null
           customer_whatsapp?: string | null
-          event_details?: Json
+          event_details?: NonNullable<Json>
           final_image_path?: string | null
           final_pdf_path?: string | null
           final_video_path?: string | null
@@ -279,6 +285,7 @@ export type Database = {
           price_cents: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           checkout_id: string
           checkout_url: string
@@ -309,6 +316,7 @@ export type Database = {
           provider_status: string
           received_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents?: number | null
           id?: string
