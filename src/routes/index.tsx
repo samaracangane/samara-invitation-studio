@@ -3,11 +3,10 @@ import { useEffect, useState } from "react";
 import { InviteCard } from "@/components/InviteCard";
 import { mapSupabaseInvite, type Invite } from "@/data/invites";
 import { supabase } from "@/lib/supabase";
-import { ArrowRight, Heart, ShieldCheck, Sparkles, WandSparkles, Star, PartyPopper, Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, Heart, ShieldCheck, Sparkles, WandSparkles, Star, PartyPopper, Search } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { CATEGORIES } from "@/data/invites";
 import blueyInvite from "@/assets/convite-bluey-helena.jpg.asset.json";
-import { invites as localInvites } from "@/data/invites";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -30,7 +29,6 @@ function Home() {
   const [launchInvites, setLaunchInvites] = useState<Invite[]>([]);
   const [homeSearch, setHomeSearch] = useState("");
   const [categoryImages, setCategoryImages] = useState<Record<string, string>>({});
-  const showcaseInvites = localInvites.slice(0, 3);
   useEffect(() => {
     let alive = true;
     async function load() {
@@ -45,40 +43,55 @@ function Home() {
       if (featuredResult.data) setFeaturedInvites(featuredResult.data.map((row) => mapSupabaseInvite(row)));
       if (launchResult.data) setLaunchInvites(launchResult.data.map((row) => mapSupabaseInvite(row)));
       if (categoryResult.data) setCategoryImages(Object.fromEntries(categoryResult.data.map((row) => [row.category, row.image_url])));
-
     }
     void load();
     return () => { alive = false; };
   }, []);
   return (
     <SiteLayout>
-      <section aria-label="Destaques da Samara Studio Art's" className="relative isolate overflow-hidden bg-gradient-to-r from-[#ff5b9d] via-[#ff8a55] to-[#ffd34e] text-[#562044]">
-        <div className="absolute -right-12 -top-16 h-56 w-56 rounded-full bg-white/25" />
-        <div className="absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-[#ffec8a]/60" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-5 px-5 py-9 md:min-h-[430px] md:grid-cols-2 md:px-10 md:py-12">
-          <div className="relative z-10">
-            <span className="inline-flex rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold uppercase tracking-widest text-[#c13d79]">🎉 Samara Studio Art's</span>
-            <p className="mt-5 text-xl font-extrabold text-white drop-shadow-sm md:text-2xl">Sua festa começa pelo convite!</p>
-            <h1 className="mt-2 max-w-xl font-display text-4xl font-black leading-[1.05] text-white drop-shadow-md md:text-6xl">Convites alegres para momentos inesquecíveis!</h1>
-            <p className="mt-4 max-w-lg text-base font-semibold leading-7 text-[#652448] md:text-lg">Temas encantadores, modelos digitais e convites animados para surpreender seus convidados.</p>
-            <Link to="/catalogo" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 text-sm font-black text-[#c13d79] shadow-lg transition hover:scale-105">ESCOLHA SEU CONVITE <ArrowRight className="h-4 w-4"/></Link>
-            <div className="mt-5 flex flex-wrap gap-2 text-xs font-extrabold text-white"><span className="rounded-full bg-[#d83c83] px-3 py-2">🌈 Infantil</span><span className="rounded-full bg-[#8b48c7] px-3 py-2">🎬 Animados</span><span className="rounded-full bg-[#e66a38] px-3 py-2">💖 15 anos</span></div>
+      <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#ff397d] via-[#a52be2] to-[#ff8a28] text-white">
+        <div className="pointer-events-none absolute -left-24 -top-28 h-80 w-80 rounded-full bg-[#ffe36e]/35 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 right-1/4 h-96 w-96 rounded-full bg-[#ffb5d2]/30 blur-3xl" />
+        <div className="pointer-events-none absolute right-[-5%] top-[-15%] h-[420px] w-[420px] rounded-full border-[48px] border-white/10" />
+        <div className="relative mx-auto grid min-h-[490px] max-w-7xl items-center gap-8 px-6 py-14 md:grid-cols-[1.05fr_.95fr] md:px-10 md:py-16">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/15 px-4 py-2 text-xs font-bold uppercase tracking-[.2em] shadow-sm backdrop-blur">
+              <Sparkles className="h-4 w-4 text-[#ffe36e]" /> Sua festa começa aqui
+            </span>
+            <p className="mt-7 font-script text-4xl text-[#ffe6a6] md:text-5xl">Celebre cada detalhe!</p>
+            <h1 className="mt-2 max-w-2xl font-display text-5xl font-extrabold leading-[.98] tracking-tight text-white md:text-7xl">
+              O convite perfeito para um momento <span className="text-[#ffe36e]">inesquecível.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-7 text-white/90 md:text-lg">
+              Encante seus convidados antes mesmo da festa começar. Escolha seu tema e tenha um convite digital feito para celebrar!
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link to="/catalogo" className="inline-flex items-center gap-2 rounded-full bg-[#ffe36e] px-7 py-4 text-sm font-extrabold text-[#54205e] shadow-xl transition hover:-translate-y-1 hover:shadow-2xl">
+                ESCOLHA SEU CONVITE <ArrowRight className="h-4 w-4" />
+              </Link>
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/10 px-5 py-4 text-sm font-semibold text-white"><Heart className="h-4 w-4 text-[#ffe36e]" /> Feito para sua comemoração</span>
+            </div>
+            <div className="mt-8 flex items-center gap-2 text-sm font-medium text-white/85"><Star className="h-4 w-4 fill-[#ffe36e] text-[#ffe36e]" /><Star className="h-4 w-4 fill-[#ffe36e] text-[#ffe36e]" /><Star className="h-4 w-4 fill-[#ffe36e] text-[#ffe36e]" /><Star className="h-4 w-4 fill-[#ffe36e] text-[#ffe36e]" /><Star className="h-4 w-4 fill-[#ffe36e] text-[#ffe36e]" /> Um toque especial em cada detalhe</div>
           </div>
-          <div className="relative mx-auto flex min-h-[300px] w-full max-w-[520px] items-center justify-center md:min-h-[360px]">
-            <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border-[18px] border-white/30 md:h-80 md:w-80"/>
-            {showcaseInvites.map((invite,index)=> {
-              const lefts=["7%","35%","64%"];
-              const transforms=["rotate(-9deg) translateY(16px)","translateY(-10px)","rotate(9deg) translateY(18px)"];
-              return <Link key={invite.id} to="/catalogo" className="absolute top-1/2 w-[31%] max-w-[160px] -translate-y-1/2 rounded-[1.7rem] border-[6px] border-[#29232e] bg-[#29232e] p-1 shadow-xl transition hover:z-20 hover:scale-105" style={{left:lefts[index],transform:transforms[index]}}>
-                <div className="relative aspect-[9/17] overflow-hidden rounded-[1.1rem] bg-white"><img src={invite.image} alt={invite.name} loading="lazy" decoding="async" className="h-full w-full object-cover"/><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-1 pb-2 pt-7 text-center text-[9px] font-bold text-white">{invite.name}</div></div>
-              </Link>;
-            })}
-            <span className="absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-4 py-2 text-[10px] font-black tracking-wider text-[#c13d79] shadow">✨ MODELOS DE CONVITES ✨</span>
+          <div className="relative mx-auto flex w-full max-w-[470px] items-center justify-center py-5">
+            <div className="absolute right-3 top-3 flex h-16 w-16 rotate-12 items-center justify-center rounded-2xl bg-[#ffe36e] text-[#71317b] shadow-xl"><PartyPopper className="h-8 w-8" /></div>
+            <div className="absolute bottom-5 left-0 flex h-14 w-14 -rotate-12 items-center justify-center rounded-full bg-[#58d9d0] text-[#54205e] shadow-xl"><Sparkles className="h-7 w-7" /></div>
+            <div className="relative w-[78%] rotate-[-5deg] rounded-[2rem] border-[8px] border-white/90 bg-white p-3 shadow-2xl">
+              <div className="overflow-hidden rounded-[1.35rem] bg-white">
+                <img src={blueyInvite.url} alt="Convite Bluey da Helena, 5 anos — 23/05 às 16h30 no Salão de Festas Doce Infância" fetchPriority="high" decoding="async" className="block h-auto w-full" />
+              </div>
+            </div>
+            <div className="absolute -left-[7%] top-10 w-[31%] -rotate-[8deg] rounded-2xl border-4 border-white bg-gradient-to-br from-[#fff1a8] to-[#ff8bb8] p-3 text-center text-[#69315e] shadow-2xl">
+              <Heart className="mx-auto h-7 w-7 fill-[#e84b8a] text-[#e84b8a]" />
+              <p className="mt-2 font-display text-xl font-bold">Feito com carinho</p>
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider">Para celebrar!</p>
+            </div>
           </div>
         </div>
+        <div className="absolute bottom-0 left-0 h-3 w-full bg-gradient-to-r from-[#ffe36e] via-[#ffb1d1] to-[#5de0d4]" />
       </section>
 
-          <section className="mx-auto max-w-6xl px-5 pt-10"><form onSubmit={(event) => { event.preventDefault(); window.location.href = "/catalogo?busca=" + encodeURIComponent(homeSearch.trim()); }} className="mx-auto flex max-w-2xl items-center gap-3 rounded-full border border-[#efd9e8] bg-white p-2 pl-5 shadow-md"><Search className="h-5 w-5 shrink-0 text-primary"/><input value={homeSearch} onChange={(event) => setHomeSearch(event.target.value)} placeholder="Pesquise por convite, tema ou personagem..." aria-label="Pesquisar convites" className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"/><button type="submit" className="rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">Buscar</button></form></section>
+      <section className="mx-auto max-w-6xl px-5 pt-10"><form onSubmit={(event) => { event.preventDefault(); window.location.href = "/catalogo?busca=" + encodeURIComponent(homeSearch.trim()); }} className="mx-auto flex max-w-2xl items-center gap-3 rounded-full border border-[#efd9e8] bg-white p-2 pl-5 shadow-md"><Search className="h-5 w-5 shrink-0 text-primary"/><input value={homeSearch} onChange={(event) => setHomeSearch(event.target.value)} placeholder="Pesquise por convite, tema ou personagem..." aria-label="Pesquisar convites" className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"/><button type="submit" className="rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">Buscar</button></form></section>
 
       <section className="mx-auto max-w-6xl px-5 py-12">
         <div className="mb-7 text-center"><p className="font-script text-3xl text-primary">Encontre seu tema favorito</p><h2 className="mt-1 font-display text-3xl font-bold text-foreground md:text-4xl">Categorias encantadoras</h2><p className="mt-2 text-sm text-muted-foreground">Um convite especial para cada tipo de comemoração.</p></div>
