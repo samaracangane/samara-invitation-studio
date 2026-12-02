@@ -20,7 +20,7 @@ describe('Asaas checkout', () => {
     expect(asaasCheckoutSchema.parse(input).customerCpfCnpj).toBe('12345678901');
   });
 
-  it('reuses the Asaas payment found by order reference without creating a new charge', async () => {
+  it('creates a hosted checkout with only Pix and credit card, including installments', async () => {
     vi.stubEnv('LOVABLE_API_KEY', 'test'); vi.stubEnv('ASAAS_CONNECTION_KEY', 'test');
     const order = { id: input.orderId, access_token_hash: await hashToken(input.accessToken), payment_provider: 'asaas', invite_id: input.inviteSlug, amount_cents: 1200, checkout_url: null };
     const updates: unknown[] = [];
@@ -28,18 +28,23 @@ describe('Asaas checkout', () => {
       const chain = {
         select: () => chain, eq: () => chain,
         maybeSingle: async () => ({ data: order, error: null }),
-        update: (value: unknown) => { updates.push(value); return { eq: async () => ({ error: null }) }; },
+        update: (value: unknown) => { updates.push(value); return { eq: async () => { Object.assign(order, value); return { error: null }; } }; },
       };
       return chain;
     });
     db.rpc.mockResolvedValue({ data: true, error: null });
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ data: [{ id: 'pay_existing', externalReference: input.orderId, value: 12, status: 'PENDING', invoiceUrl: 'https://www.asaas.com/i/existing' }] }));
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ id: 'c7b1c696-b27b-4d3d-80b9-d1c018e387f8' }));
     const result = await checkout({ ...input, customerCpfCnpj: '12345678901' });
-    expect(result.checkoutUrl).toBe('https://www.asaas.com/i/existing');
+    expect(result.checkoutUrl).toBe('https://asaas.com/checkoutSession/show?id=c7b1c696-b27b-4d3d-80b9-d1c018e387f8');
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0]?.[0]).toContain(`payments?externalReference=${input.orderId}`);
-    expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('GET');
-    expect(updates).toEqual([{ provider_payment_id: 'pay_existing', checkout_url: 'https://www.asaas.com/i/existing' }]);
+    expect(fetchMock.mock.calls[0]?.[0]).toContain('/checkouts');
+    expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('POST');
+    const payload = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body));
+    expect(payload.billingTypes).toEqual(['PIX', 'CREDIT_CARD']);
+    expect(payload.chargeTypes).toEqual(['DETACHED', 'INSTALLMENT']);
+    expect(payload.installment.maxInstallmentCount).toBe(12);
+    expect(payload.items[0].value).toBe(12);
+    expect(updates).toEqual([{ provider_checkout_id: 'c7b1c696-b27b-4d3d-80b9-d1c018e387f8', checkout_url: result.checkoutUrl }]);
     vi.unstubAllEnvs();
   });
 
