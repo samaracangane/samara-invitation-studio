@@ -62,30 +62,54 @@ export async function checkout(input: { orderId: string; accessToken: string; in
   }
   let order = await ownedOrder(input.orderId, input.accessToken);
   if (order.payment_provider !== 'asaas' || order.invite_id !== input.inviteSlug) throw new Error('Pedido inválido para o Asaas.');
-  if (order.checkout_url) return { orderId: order.id, accessToken: input.accessToken, checkoutUrl: order.checkout_url };
+  if (order.checkout_url && order.provider_checkout_id) return { orderId: order.id, accessToken: input.accessToken, checkoutUrl: order.checkout_url };
   const { data: claimed, error: claimError } = await db.rpc('claim_asaas_checkout', { p_order_id: order.id });
   if (claimError) throw claimError;
   if (!claimed) throw new Error('Seu pagamento está sendo preparado. Aguarde dois minutos antes de tentar novamente.');
-  // Always reconcile BEFORE another POST: a timeout may have created a real charge.
-  let payment = await findPayment(order.id);
-  if (!payment) {
-    let customerId = order.asaas_customer_id;
-    if (!customerId) {
-      const customers = z.object({ data: z.array(z.object({ id: z.string() })) }).parse(await asaas(`customers?cpfCnpj=${input.customerCpfCnpj}&limit=1`));
-      customerId = customers.data[0]?.id ?? z.object({ id: z.string() }).parse(await asaas('customers', 'POST', { name: input.customerName, cpfCnpj: input.customerCpfCnpj, email: input.customerEmail, notificationDisabled: true })).id;
-      const { error } = await db.from('orders').update({ asaas_customer_id: customerId }).eq('id', order.id);
-      if (error) throw error;
-    }
-    payment = paymentSchema.parse(await asaas('payments', 'POST', { customer: customerId, billingType: 'UNDEFINED', value: order.amount_cents / 100, dueDate: new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10), externalReference: order.id, description: order.invite_name, callback: { successUrl: 'https://samarastudioarts.lovable.app/retorno', autoRedirect: true } }));
-  }
-  if (!payment.invoiceUrl?.startsWith('https://')) throw new Error('O Asaas não retornou um link de pagamento seguro.');
-  const { error: saveError } = await db.from('orders').update({ provider_payment_id: payment.id, checkout_url: payment.invoiceUrl }).eq('id', order.id);
+
+  const checkout = z.object({ id: z.string().uuid() }).parse(await asaas('checkouts', 'POST', {
+    billingTypes: ['PIX', 'CREDIT_CARD'],
+    chargeTypes: ['DETACHED', 'INSTALLMENT'],
+    minutesToExpire: 1440,
+    externalReference: order.id,
+    callback: {
+      successUrl: 'https://samarastudioarts.lovable.app/retorno',
+      cancelUrl: 'https://samarastudioarts.lovable.app/retorno',
+      expiredUrl: 'https://samarastudioarts.lovable.app/retorno',
+    },
+    items: [{ name: order.invite_name, description: order.invite_name, quantity: 1, value: order.amount_cents / 100 }],
+    customerData: {
+      name: input.customerName,
+      email: input.customerEmail,
+      cpfCnpj: input.customerCpfCnpj,
+      phone: input.customerWhatsapp.replace(/\\D/g, ''),
+    },
+    installment: { maxInstallmentCount: 12 },
+  }));
+  const checkoutUrl = 'https://asaas.com/checkoutSession/show?id=' + encodeURIComponent(checkout.id);
+  const { error: saveError } = await db.from('orders').update({ provider_checkout_id: checkout.id, checkout_url: checkoutUrl }).eq('id', order.id);
   if (saveError) throw saveError;
   order = await ownedOrder(order.id, input.accessToken);
-  return { orderId: order.id, accessToken: input.accessToken, checkoutUrl: payment.invoiceUrl };
+  return { orderId: order.id, accessToken: input.accessToken, checkoutUrl: order.checkout_url };
+}
+export async function confirmCheckout(checkoutId: string, eventId: string) {
+  const { data: order, error } = await db.from('orders').select('id').eq('payment_provider', 'asaas').eq('provider_checkout_id', checkoutId).maybeSingle();
+  if (error) throw error;
+  if (!order) return;
+  const { error: writeError } = await db.rpc('apply_asaas_payment', {
+    p_order_id: order.id,
+    p_payment_id: checkoutId,
+    p_status: 'approved',
+    p_event_id: eventId,
+  });
+  if (writeError) throw writeError;
 }
 export async function checkOrder(input: { orderId: string; accessToken: string; manual: boolean }) {
   let order = await ownedOrder(input.orderId, input.accessToken);
+  if (order.payment_provider === 'asaas' && order.provider_checkout_id) {
+    // Asaas Checkout is confirmed only by CHECKOUT_PAID; callbacks and browser polling are not proof of payment.
+    return { status: order.payment_status, inviteId: order.invite_id, inviteName: order.invite_name, amountCents: order.amount_cents, checkoutUrl: order.checkout_url };
+  }
   if (order.payment_provider === 'asaas' && ['pending','chargedback'].includes(order.payment_status) && (input.manual || Date.now() - Date.parse(order.created_at) < 5 * 60000)) {
     const { data: claimed, error } = await db.rpc('claim_asaas_check', { p_order_id: order.id });
     if (error) throw error;
@@ -105,7 +129,7 @@ export async function setupWebhook(email: string) {
   if (probe.status !== 401 || await probe.text() !== 'Asaas webhook: unauthorized') throw new Error('Publique a loja antes de ativar a confirmação automática.');
   const hooks = z.object({ data: z.array(z.object({ id: z.string(), url: z.string() })) }).parse(await asaas('webhooks'));
   const existing = hooks.data.find(h => h.url === webhookUrl);
-  await asaas(existing ? `webhooks/${existing.id}` : 'webhooks', existing ? 'PUT' : 'POST', { name: 'Samara — confirmação de pedidos', url: webhookUrl, email, enabled: true, interrupted: false, apiVersion: 3, sendType: 'SEQUENTIALLY', authToken: token, events: ['PAYMENT_CONFIRMED','PAYMENT_RECEIVED','PAYMENT_OVERDUE','PAYMENT_REFUNDED','PAYMENT_DELETED','PAYMENT_CHARGEBACK_REQUESTED','PAYMENT_CHARGEBACK_DISPUTE','PAYMENT_AWAITING_CHARGEBACK_REVERSAL'] });
+  await asaas(existing ? `webhooks/${existing.id}` : 'webhooks', existing ? 'PUT' : 'POST', { name: 'Samara — confirmação de pedidos', url: webhookUrl, email, enabled: true, interrupted: false, apiVersion: 3, sendType: 'SEQUENTIALLY', authToken: token, events: ['PAYMENT_CONFIRMED','PAYMENT_RECEIVED','PAYMENT_OVERDUE','PAYMENT_REFUNDED','PAYMENT_DELETED','PAYMENT_CHARGEBACK_REQUESTED','PAYMENT_CHARGEBACK_DISPUTE','PAYMENT_AWAITING_CHARGEBACK_REVERSAL','CHECKOUT_CREATED','CHECKOUT_PAID','CHECKOUT_CANCELED','CHECKOUT_EXPIRED'] });
 }
 export async function reconcilePayments() {
   const { data: oldest, error } = await db.from('orders').select('created_at').eq('payment_provider','asaas').in('payment_status',['pending','chargedback']).order('created_at').limit(1).maybeSingle();
