@@ -178,7 +178,7 @@ function InviteProduct() {
               <Button type="button" onClick={startCheckout} disabled={busy} className="mt-4 h-auto w-full rounded-full px-5 py-3.5">
                 <CreditCard className="h-4 w-4"/>{busy ? "Preparando pagamento..." : "Comprar e personalizar"}
               </Button>
-              <p className="mt-2 text-center text-xs text-muted-foreground">Pagamento seguro pelo Asaas · Pix, boleto ou cartão</p>
+              <p className="mt-2 text-center text-xs text-muted-foreground">Pagamento seguro pelo Asaas · Pix ou cartão de crédito</p>
               {notice && <p role="status" className="mt-3 rounded-xl bg-muted p-3 text-xs leading-5 text-foreground">{notice}</p>}
             </div>
           </section>
