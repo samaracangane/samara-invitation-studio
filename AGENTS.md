@@ -11,3 +11,5 @@
 
 - New payment flows use TanStack server functions and public server routes, keeping historical provider orders readable; this keeps credentials server-only and avoids changing legacy purchases.
 - Asaas charges are matched by order reference and confirmed transactionally in PostgreSQL; this prevents duplicate delivery and incorrect release on retries.
+- The checkout input schema is shared between browser and server, and the browser persists order credentials before requesting a charge; this validates consistently and reuses the reference on retries.
+- App server functions attach the session from the same Supabase browser client used by the admin pages; this keeps authenticated payment actions authorized without exposing credentials.

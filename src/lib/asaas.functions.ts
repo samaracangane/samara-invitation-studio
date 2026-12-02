@@ -1,8 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { z } from 'zod';
-const access = z.object({ orderId: z.string().uuid(), accessToken: z.string().regex(/^[a-f0-9]{64}$/) });
-const checkoutSchema = access.extend({ inviteSlug: z.string().min(1).max(250), customerName: z.string().trim().min(2).max(120), customerCpfCnpj: z.string().transform(s => s.replace(/\D/g,'')).pipe(z.string().regex(/^(\d{11}|\d{14})$/, 'Informe CPF ou CNPJ válido.')), customerEmail: z.string().trim().email().max(254).transform(s => s.toLowerCase()), customerWhatsapp: z.string().trim().regex(/^\+?[0-9()\s-]{10,20}$/), eventDetails: z.record(z.string().max(500)).refine(v => Object.keys(v).length <= 10) });
+import { orderAccessSchema as access, asaasCheckoutSchema as checkoutSchema } from './asaas-checkout-schema';
 export const createAsaasCheckout = createServerFn({ method: 'POST' }).inputValidator(input => checkoutSchema.parse(input)).handler(async ({ data }) => {
   const { checkout } = await import('./asaas.server');
   return checkout(data);

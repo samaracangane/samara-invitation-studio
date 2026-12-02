@@ -4,10 +4,12 @@ import { SiteLayout } from "@/components/SiteLayout";
 export const Route = createFileRoute("/sobre")({
   head: () => ({
     meta: [
-      { title: "Sobre — Convites Digitais" },
+      { title: "Sobre — Samara Criar Art's Convites" },
       { name: "description", content: "Conheça nossa coleção de convites personalizados." },
-      { property: "og:title", content: "Sobre — Convites Digitais" },
+      { property: "og:title", content: "Sobre — Samara Criar Art's Convites" },
       { property: "og:description", content: "Convites personalizados para celebrar momentos especiais." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (

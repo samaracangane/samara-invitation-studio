@@ -10,6 +10,8 @@ export const Route = createFileRoute("/contato")({
       { name: "description", content: "Acompanhe a Samara Criar Art's Convites no Instagram." },
       { property: "og:title", content: "Contato — Samara Criar Art's Convites" },
       { property: "og:description", content: "Acompanhe novidades e inspirações para sua comemoração." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Contato,

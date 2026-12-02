@@ -6,6 +6,10 @@ import { SiteLayout } from "@/components/SiteLayout";
 import { InviteCanvas } from "@/components/InviteCanvas";
 import { mapSupabaseInvite } from "@/data/invites";
 import { supabase } from "@/lib/supabase";
+import { useServerFn } from "@tanstack/react-start";
+import { createAsaasCheckout } from "@/lib/asaas.functions";
+import { asaasCheckoutSchema } from "@/lib/asaas-checkout-schema";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/convite/$id")({
   loader: async ({ params }) => {
@@ -26,6 +30,9 @@ export const Route = createFileRoute("/convite/$id")({
           { name: "description", content: loaderData.invite.description },
           { property: "og:title", content: loaderData.invite.name + " — Samara Criar Art's Convites" },
           { property: "og:description", content: loaderData.invite.description },
+          { property: "og:type", content: "product" },
+          { name: "twitter:card", content: "summary_large_image" },
+          ...(loaderData.invite.image.startsWith('https://') ? [{ property: "og:image", content: loaderData.invite.image }, { name: "twitter:image", content: loaderData.invite.image }] : []),
         ]
       : [{ title: "Convite não encontrado" }, { name: "robots", content: "noindex" }],
   }),
@@ -34,6 +41,9 @@ export const Route = createFileRoute("/convite/$id")({
 
 function InviteProduct() {
   const { invite } = Route.useLoaderData();
+  const createCheckout = useServerFn(createAsaasCheckout);
+  const [customerName, setCustomerName] = useState("");
+  const [customerCpfCnpj, setCustomerCpfCnpj] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerWhatsapp, setCustomerWhatsapp] = useState("");
   const [selectedImage, setSelectedImage] = useState(invite.image);
@@ -48,23 +58,27 @@ function InviteProduct() {
   const [notice, setNotice] = useState("");
 
   async function startCheckout() {
-    if (!supabase) {
-      setNotice("O pagamento ainda não está conectado ao banco de dados.");
-      return;
-    }
-    if (!/^\+?[0-9()\s-]{10,20}$/.test(customerWhatsapp.trim())) {
-      setNotice("Informe um WhatsApp válido com DDD.");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail.trim())) {
-      setNotice("Digite um e-mail válido para localizar seu pedido depois do pagamento.");
-      return;
-    }
+    if (busy) return;
     setBusy(true);
     setNotice("");
-    const { data, error } = await supabase.functions.invoke("create-checkout", {
-      body: {
+    try {
+      // Persist the same reference before requesting a charge, including on retries.
+      const storageKey = "samara-asaas-pending:" + invite.id;
+      let credentials: { orderId: string; accessToken: string } | null = null;
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const valid = asaasCheckoutSchema.pick({ orderId: true, accessToken: true }).safeParse(parsed);
+          if (valid.success) credentials = valid.data;
+        }
+      } catch { /* Replace invalid local data, never a valid pending reference. */ }
+      if (!credentials) credentials = { orderId: crypto.randomUUID(), accessToken: Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, "0")).join("") };
+      const validated = asaasCheckoutSchema.safeParse({
+        ...credentials,
         inviteSlug: invite.id,
+        customerName,
+        customerCpfCnpj,
         customerEmail: customerEmail.trim().toLowerCase(),
         customerWhatsapp: customerWhatsapp.trim(),
         eventDetails: {
@@ -76,17 +90,17 @@ function InviteProduct() {
           address: eventAddress.trim(),
           message: eventMessage.trim(),
         },
-      },
-    });
-    setBusy(false);
-    if (error || !data?.checkoutUrl || !data?.orderId || !data?.accessToken) {
-      setNotice(data?.error || error?.message || "Não foi possível iniciar o pagamento. Verifique se o checkout está configurado.");
-      return;
-    }
-    const saved = { orderId: data.orderId, accessToken: data.accessToken, inviteId: invite.id };
-    localStorage.setItem("samara-order:" + data.orderId, JSON.stringify(saved));
-    localStorage.setItem("samara-last-order", JSON.stringify(saved));
-    window.location.assign(data.checkoutUrl);
+      });
+      if (!validated.success) { setNotice(validated.error.issues[0]?.message ?? "Confira os dados do pedido."); return; }
+      const saved = { ...credentials, inviteId: invite.id, provider: "asaas" };
+      localStorage.setItem(storageKey, JSON.stringify(credentials));
+      localStorage.setItem("samara-order:" + credentials.orderId, JSON.stringify(saved));
+      localStorage.setItem("samara-last-order", JSON.stringify(saved));
+      const data = await createCheckout({ data: validated.data });
+      window.location.assign(data.checkoutUrl);
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Não foi possível abrir o pagamento Asaas. Tente novamente.");
+    } finally { setBusy(false); }
   }
 
 
@@ -151,14 +165,21 @@ function InviteProduct() {
                 <label className="block text-sm font-semibold">WhatsApp com DDD *
                   <input required type="tel" inputMode="tel" autoComplete="tel" value={customerWhatsapp} onChange={(event) => setCustomerWhatsapp(event.target.value)} maxLength={20} placeholder="(11) 99999-9999" className="mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"/><span className="mt-1 block text-xs text-muted-foreground">Obrigatório para contato sobre seu pedido.</span>
                 </label>
+                <label className="block text-sm font-semibold">Seu nome completo *
+                  <input required autoComplete="name" value={customerName} onChange={event => setCustomerName(event.target.value)} maxLength={120} className="mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:border-primary"/>
+                </label>
+                <label className="block text-sm font-semibold">CPF ou CNPJ *
+                  <input required inputMode="numeric" value={customerCpfCnpj} onChange={event => setCustomerCpfCnpj(event.target.value)} maxLength={18} className="mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:border-primary"/>
+                </label>
                 <label className="block text-sm font-semibold">Seu e-mail *
-                  <input required type="email" value={customerEmail} onChange={(event) => setCustomerEmail(event.target.value)} placeholder="voce@exemplo.com" className="mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"/><span className="mt-1 block text-xs text-muted-foreground">Use o mesmo e-mail no checkout Wiapy para identificarmos seu pagamento.</span>
+                  <input required type="email" value={customerEmail} onChange={(event) => setCustomerEmail(event.target.value)} placeholder="voce@exemplo.com" className="mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"/><span className="mt-1 block text-xs text-muted-foreground">E-mail para acompanhar seu pedido.</span>
                 </label>
               </div>
-              <button type="button" onClick={startCheckout} disabled={busy} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground shadow-sm transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60">
+              <Button type="button" onClick={startCheckout} disabled={busy} className="mt-4 h-auto w-full rounded-full px-5 py-3.5">
                 <CreditCard className="h-4 w-4"/>{busy ? "Preparando pagamento..." : "Comprar e personalizar"}
-              </button>
-              {notice && <p role="status" className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900">{notice}</p>}
+              </Button>
+              <p className="mt-2 text-center text-xs text-muted-foreground">Pagamento seguro pelo Asaas · Pix, boleto ou cartão</p>
+              {notice && <p role="status" className="mt-3 rounded-xl bg-muted p-3 text-xs leading-5 text-foreground">{notice}</p>}
             </div>
           </section>
         </div>

@@ -17,8 +17,10 @@ export const Route = createFileRoute("/catalogo")({
     meta: [
       { title: "Catálogo de Convites — Samara Criar Art's Convites" },
       { name: "description", content: "Encontre seu convite ideal: modelos infantis, casamento e 15 anos, em imagem e vídeo." },
-      { property: "og:title", content: "Catálogo de Convites — Convites Digitais" },
+      { property: "og:title", content: "Catálogo de Convites — Samara Criar Art's Convites" },
       { property: "og:description", content: "Explore nosso catálogo de convites personalizáveis." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Catalogo,

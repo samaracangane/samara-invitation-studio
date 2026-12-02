@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 const paymentSchema = z.object({ id: z.string(), externalReference: z.string().nullish(), value: z.number(), originalValue: z.number().nullish(), status: z.string(), invoiceUrl: z.string().url().optional() });
 export type Payment = z.infer<typeof paymentSchema>;
-export const webhookUrl = 'https://project--a183aadf-c39c-4f95-9e69-6966bd820701.lovable.app/api/public/asaas-webhook';
+export const webhookUrl = 'https://samarastudioarts.lovable.app/api/public/asaas-webhook';
 export async function asaas(path: string, method = 'GET', body?: unknown): Promise<unknown> {
   const key = process.env['LOVABLE_API_KEY'];
   const connection = process.env['ASAAS_CONNECTION_KEY'];

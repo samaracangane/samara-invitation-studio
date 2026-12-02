@@ -17,7 +17,7 @@ type CustomerOrder = {
 };
 
 export const Route = createFileRoute("/minha-conta")({
-  head: () => ({ meta: [{ title: "Minha conta — Samara Criar Art's Convites" }] }),
+  head: () => ({ meta: [{ title: "Minha conta — Samara Criar Art's Convites" }, { name: "description", content: "Acompanhe suas compras e baixe seus convites finalizados." }, { property: "og:title", content: "Minha conta — Samara Criar Art's Convites" }, { property: "og:description", content: "Acompanhe suas compras e baixe seus convites finalizados." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: MinhaConta,
 });
 

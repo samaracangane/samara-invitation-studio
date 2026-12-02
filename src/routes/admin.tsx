@@ -28,7 +28,7 @@ const emptyDraft = (): Draft => ({
 const money = (value: number) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Painel administrativo — Samara Criar Art's Convites" }] }),
+  head: () => ({ meta: [{ title: "Painel administrativo — Samara Criar Art's Convites" }, { name: "description", content: "Gerencie os convites e os pedidos da sua loja." }, { property: "og:title", content: "Painel administrativo — Samara Criar Art's Convites" }, { property: "og:description", content: "Gerencie os convites e os pedidos da sua loja." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AdminPage,
 });
 

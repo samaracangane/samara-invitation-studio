@@ -5,6 +5,8 @@ export const Route = createFileRoute("/privacidade")({
   head: () => ({
     meta: [
       { title: "Política de Privacidade — Samara Criar Art's Convites" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         name: "description",
         content:
@@ -32,8 +34,9 @@ function Privacidade() {
             <h2 className="font-display text-xl font-bold text-foreground">1. Dados que coletamos</h2>
             <p className="mt-2">
               Quando você navega na loja, contamos visitas e ações como cliques e páginas vistas. Ao fazer um
-              pedido, coletamos os dados que você informa no formulário, como nome, WhatsApp e as informações de
-              personalização do convite, usados apenas para produzir e entregar o seu pedido.
+              pedido, coletamos os dados que você informa no formulário, como nome, e-mail, CPF ou CNPJ,
+              WhatsApp e as informações de personalização do convite. Os dados necessários à cobrança são
+              compartilhados com o Asaas para processar o pagamento; as informações da festa são usadas para produzir e entregar seu convite.
             </p>
           </div>
 

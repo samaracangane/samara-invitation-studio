@@ -35,7 +35,7 @@ const deliveryTypes = {
 type DeliveryKind = keyof typeof deliveryTypes;
 
 export const Route = createFileRoute("/admin-pedidos")({
-  head: () => ({ meta: [{ title: "Entregas de convites — Samara Criar Art's Convites" }] }),
+  head: () => ({ meta: [{ title: "Entregas de convites — Samara Criar Art's Convites" }, { name: "description", content: "Acompanhe pedidos e entregue as artes finais dos convites." }, { property: "og:title", content: "Entregas de convites — Samara Criar Art's Convites" }, { property: "og:description", content: "Acompanhe pedidos e entregue as artes finais dos convites." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AdminPedidos,
 });
 
