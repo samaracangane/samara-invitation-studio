@@ -30,7 +30,7 @@ export function InviteCard({ invite }: { invite: Invite }) {
           }
         }
       },
-      { rootMargin: "150px", threshold: 0.15 },
+      { rootMargin: "450px 0px", threshold: 0.1 },
     );
 
     observer.observe(video);
@@ -61,7 +61,7 @@ export function InviteCard({ invite }: { invite: Invite }) {
               muted
               loop
               playsInline
-              preload="none"
+              preload="metadata"
               poster={invite.image}
               onCanPlay={() => setVideoReady(true)}
               aria-label={`Prévia animada de ${invite.name}`}
