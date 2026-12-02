@@ -30,52 +30,52 @@ function Home() {
   const [launchInvites, setLaunchInvites] = useState<Invite[]>([]);
   const [homeSearch, setHomeSearch] = useState("");
   const [categoryImages, setCategoryImages] = useState<Record<string, string>>({});
-  const [showcaseInvites, setShowcaseInvites] = useState<Invite[]>(localInvites.slice(0, 3));
+  const showcaseInvites = localInvites.slice(0, 3);
   useEffect(() => {
     let alive = true;
     async function load() {
       if (!supabase) return;
       const inviteFields = "slug,name,category,description,price,image_url,image_urls,video_url,fields";
-      const [featuredResult, launchResult, categoryResult, showcaseResult] = await Promise.all([
+      const [featuredResult, launchResult, categoryResult] = await Promise.all([
         supabase.from("invites").select(inviteFields).eq("is_active", true).eq("is_featured", true).order("created_at", { ascending: false }).limit(8),
         supabase.from("invites").select(inviteFields).eq("is_active", true).eq("is_new", true).order("created_at", { ascending: false }).limit(8),
         supabase.from("category_media").select("category,image_url"),
-        supabase.from("invites").select(inviteFields).eq("is_active", true).order("created_at", { ascending: false }).limit(3),
       ]);
       if (!alive) return;
       if (featuredResult.data) setFeaturedInvites(featuredResult.data.map((row) => mapSupabaseInvite(row)));
       if (launchResult.data) setLaunchInvites(launchResult.data.map((row) => mapSupabaseInvite(row)));
       if (categoryResult.data) setCategoryImages(Object.fromEntries(categoryResult.data.map((row) => [row.category, row.image_url])));
-      if (showcaseResult.data?.length) setShowcaseInvites(showcaseResult.data.map((row) => mapSupabaseInvite(row)));
+
     }
     void load();
     return () => { alive = false; };
   }, []);
   return (
     <SiteLayout>
-      <section aria-label="Destaques da Samara Studio Arts" className="relative isolate overflow-hidden bg-gradient-to-br from-[#ff4f91] via-[#a83ee8] to-[#ff9b42] text-white">
-        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#ffe66d]/40 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 right-1/3 h-96 w-96 rounded-full bg-[#ffb5d2]/40 blur-3xl" />
-        <div className="relative mx-auto grid min-h-[500px] max-w-7xl items-center gap-8 px-5 py-12 md:grid-cols-[1fr_1.05fr] md:px-10 md:py-14">
-          <div className="relative z-10 max-w-xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/15 px-4 py-2 text-xs font-extrabold uppercase tracking-[.18em] shadow-sm backdrop-blur"><Sparkles className="h-4 w-4 text-[#fff08a]" /> Samara Studio Art's</span>
-            <p className="mt-6 font-script text-3xl text-[#fff0a8] md:text-4xl">Sua comemoração merece esse encanto!</p>
-            <h1 className="mt-2 font-display text-4xl font-black leading-[1.02] tracking-tight md:text-6xl">Convites que fazem <span className="text-[#fff08a]">brilhar</span> antes mesmo da festa!</h1>
-            <p className="mt-5 max-w-lg text-base font-medium leading-7 text-white/95 md:text-lg">Escolha seu modelo favorito, personalize com os detalhes da sua comemoração e surpreenda seus convidados.</p>
-            <div className="mt-7 flex flex-wrap gap-3"><Link to="/catalogo" className="inline-flex items-center gap-2 rounded-full bg-[#fff08a] px-7 py-4 text-sm font-black text-[#65205e] shadow-xl transition hover:-translate-y-1 hover:shadow-2xl">VER CONVITES <ArrowRight className="h-4 w-4" /></Link><span className="inline-flex items-center gap-2 rounded-full border border-white/45 bg-white/10 px-5 py-4 text-sm font-bold text-white"><Heart className="h-4 w-4 fill-[#ffb7d2] text-[#ffb7d2]" /> Feitos com carinho</span></div>
-            <div className="mt-6 flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wider text-white/95"><span className="rounded-full bg-white/15 px-3 py-2">✨ Infantil</span><span className="rounded-full bg-white/15 px-3 py-2">🎬 Animados</span><span className="rounded-full bg-white/15 px-3 py-2">💍 Casamento</span><span className="rounded-full bg-white/15 px-3 py-2">👑 15 anos</span></div>
+      <section aria-label="Destaques da Samara Studio Art's" className="relative isolate overflow-hidden bg-gradient-to-r from-[#ff5b9d] via-[#ff8a55] to-[#ffd34e] text-[#562044]">
+        <div className="absolute -right-12 -top-16 h-56 w-56 rounded-full bg-white/25" />
+        <div className="absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-[#ffec8a]/60" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-5 px-5 py-9 md:min-h-[430px] md:grid-cols-2 md:px-10 md:py-12">
+          <div className="relative z-10">
+            <span className="inline-flex rounded-full bg-white/85 px-4 py-2 text-xs font-extrabold uppercase tracking-widest text-[#c13d79]">🎉 Samara Studio Art's</span>
+            <p className="mt-5 text-xl font-extrabold text-white drop-shadow-sm md:text-2xl">Sua festa começa pelo convite!</p>
+            <h1 className="mt-2 max-w-xl font-display text-4xl font-black leading-[1.05] text-white drop-shadow-md md:text-6xl">Convites alegres para momentos inesquecíveis!</h1>
+            <p className="mt-4 max-w-lg text-base font-semibold leading-7 text-[#652448] md:text-lg">Temas encantadores, modelos digitais e convites animados para surpreender seus convidados.</p>
+            <Link to="/catalogo" className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 text-sm font-black text-[#c13d79] shadow-lg transition hover:scale-105">ESCOLHA SEU CONVITE <ArrowRight className="h-4 w-4"/></Link>
+            <div className="mt-5 flex flex-wrap gap-2 text-xs font-extrabold text-white"><span className="rounded-full bg-[#d83c83] px-3 py-2">🌈 Infantil</span><span className="rounded-full bg-[#8b48c7] px-3 py-2">🎬 Animados</span><span className="rounded-full bg-[#e66a38] px-3 py-2">💖 15 anos</span></div>
           </div>
-          <div className="relative mx-auto flex min-h-[390px] w-full max-w-[600px] items-center justify-center">
-            <div className="absolute left-[12%] top-[8%] h-20 w-20 rounded-full bg-[#ffe36e] opacity-90 blur-[1px]" /><div className="absolute bottom-[8%] right-[10%] h-24 w-24 rounded-full bg-[#69e7df] opacity-90 blur-[1px]" /><div className="absolute right-[5%] top-[3%] rotate-12 rounded-2xl bg-white/20 px-4 py-3 text-2xl shadow-lg backdrop-blur">✦ ✨</div>
-            {showcaseInvites.slice(0, 3).map((invite, index) => {
-              const offsets = ["-rotate-[10deg] translate-y-5", "z-20 -translate-y-5", "rotate-[10deg] translate-y-7"];
-              const positions = ["5%", "33%", "62%"];
-              return <Link key={invite.id} to="/catalogo" className={"absolute top-1/2 w-[34%] max-w-[205px] -translate-y-1/2 rounded-[2rem] border-[7px] border-[#24212b] bg-[#24212b] p-1.5 shadow-[0_25px_55px_rgba(50,15,60,.4)] transition duration-500 hover:-translate-y-[55%] " + offsets[index]} style={{ left: positions[index] }}><div className="relative aspect-[9/18] overflow-hidden rounded-[1.35rem] bg-white"><img src={invite.image} alt={invite.name} loading={index === 1 ? "eager" : "lazy"} decoding="async" className="h-full w-full object-cover" /><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-3 pt-10 text-center text-[10px] font-extrabold leading-tight text-white">{invite.name}</div></div><span className="absolute left-1/2 top-1.5 h-3 w-12 -translate-x-1/2 rounded-full bg-[#24212b]" /></Link>;
+          <div className="relative mx-auto flex min-h-[300px] w-full max-w-[520px] items-center justify-center md:min-h-[360px]">
+            <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border-[18px] border-white/30 md:h-80 md:w-80"/>
+            {showcaseInvites.map((invite,index)=> {
+              const lefts=["7%","35%","64%"];
+              const transforms=["rotate(-9deg) translateY(16px)","translateY(-10px)","rotate(9deg) translateY(18px)"];
+              return <Link key={invite.id} to="/catalogo" className="absolute top-1/2 w-[31%] max-w-[160px] -translate-y-1/2 rounded-[1.7rem] border-[6px] border-[#29232e] bg-[#29232e] p-1 shadow-xl transition hover:z-20 hover:scale-105" style={{left:lefts[index],transform:transforms[index]}}>
+                <div className="relative aspect-[9/17] overflow-hidden rounded-[1.1rem] bg-white"><img src={invite.image} alt={invite.name} loading="lazy" decoding="async" className="h-full w-full object-cover"/><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-1 pb-2 pt-7 text-center text-[9px] font-bold text-white">{invite.name}</div></div>
+              </Link>;
             })}
-            <div className="absolute bottom-0 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/30 bg-[#57245f]/55 px-4 py-2 text-xs font-bold text-white shadow-lg backdrop-blur"><span className="h-2 w-2 rounded-full bg-[#80f2b4]" /> MODELOS REAIS DA NOSSA LOJA</div>
+            <span className="absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-4 py-2 text-[10px] font-black tracking-wider text-[#c13d79] shadow">✨ MODELOS DE CONVITES ✨</span>
           </div>
         </div>
-        <div className="absolute bottom-0 left-0 h-2 w-full bg-gradient-to-r from-[#fff08a] via-[#ffb7d2] to-[#69e7df]" />
       </section>
 
           <section className="mx-auto max-w-6xl px-5 pt-10"><form onSubmit={(event) => { event.preventDefault(); window.location.href = "/catalogo?busca=" + encodeURIComponent(homeSearch.trim()); }} className="mx-auto flex max-w-2xl items-center gap-3 rounded-full border border-[#efd9e8] bg-white p-2 pl-5 shadow-md"><Search className="h-5 w-5 shrink-0 text-primary"/><input value={homeSearch} onChange={(event) => setHomeSearch(event.target.value)} placeholder="Pesquise por convite, tema ou personagem..." aria-label="Pesquisar convites" className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"/><button type="submit" className="rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">Buscar</button></form></section>
