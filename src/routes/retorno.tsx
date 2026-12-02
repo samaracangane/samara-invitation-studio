@@ -86,7 +86,7 @@ function ReturnPage() {
       {paid && <Button asChild className="mt-6 h-auto w-full py-3"><Link to="/minha-conta">Acompanhar meu convite</Link></Button>}
       {order?.status === 'pending' && order.checkoutUrl && <Button asChild variant="outline" className="mt-4 h-auto w-full py-3"><a href={order.checkoutUrl}>Voltar ao pagamento</a></Button>}
       {!paid && <Button onClick={() => void checkManually()} disabled={busy || !saved} className="mt-4 h-auto w-full py-3"><RefreshCw size={16} className={busy ? 'animate-spin' : ''}/>{busy ? 'Consultando...' : 'Já paguei, verificar'}</Button>}
-      {saved && order?.status === 'pending' && !polling && <p className="mt-3 text-xs text-muted-foreground">Boleto pode levar até 3 dias úteis para ser confirmado.</p>}
+      {saved && order?.status === 'pending' && !polling && <p className="mt-3 text-xs text-muted-foreground">A confirmação do pagamento será atualizada automaticamente assim que o Asaas enviar a confirmação.</p>}
       <Link to="/" className="mt-5 inline-flex text-sm text-primary underline">Voltar à loja</Link>
     </section>
   </main>;
