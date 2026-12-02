@@ -3,10 +3,12 @@ import { useEffect, useState } from "react";
 import { InviteCard } from "@/components/InviteCard";
 import { mapSupabaseInvite, type Invite } from "@/data/invites";
 import { supabase } from "@/lib/supabase";
-import { ArrowRight, Heart, ShieldCheck, Sparkles, WandSparkles, Star, PartyPopper, Search } from "lucide-react";
+import { ArrowRight, Heart, ShieldCheck, Sparkles, WandSparkles, Star, PartyPopper, Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { CATEGORIES } from "@/data/invites";
 import blueyInvite from "@/assets/convite-bluey-helena.jpg.asset.json";
+import digitalBanner from "@/assets/banner-convites-digitais.svg";
+import cinematicBanner from "@/assets/banner-convites-cinematograficos.svg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,6 +31,12 @@ function Home() {
   const [launchInvites, setLaunchInvites] = useState<Invite[]>([]);
   const [homeSearch, setHomeSearch] = useState("");
   const [categoryImages, setCategoryImages] = useState<Record<string, string>>({});
+  const [activeBanner, setActiveBanner] = useState(0);
+  const banners = [digitalBanner, cinematicBanner];
+  useEffect(() => {
+    const timer = window.setInterval(() => setActiveBanner((current) => (current + 1) % banners.length), 6000);
+    return () => window.clearInterval(timer);
+  }, []);
   useEffect(() => {
     let alive = true;
     async function load() {
@@ -49,46 +57,15 @@ function Home() {
   }, []);
   return (
     <SiteLayout>
-      <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#ff397d] via-[#a52be2] to-[#ff8a28] text-white">
-        <div className="pointer-events-none absolute -left-24 -top-28 h-80 w-80 rounded-full bg-[#ffe36e]/35 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 right-1/4 h-96 w-96 rounded-full bg-[#ffb5d2]/30 blur-3xl" />
-        <div className="pointer-events-none absolute right-[-5%] top-[-15%] h-[420px] w-[420px] rounded-full border-[48px] border-white/10" />
-        <div className="relative mx-auto grid min-h-[490px] max-w-7xl items-center gap-8 px-6 py-14 md:grid-cols-[1.05fr_.95fr] md:px-10 md:py-16">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/15 px-4 py-2 text-xs font-bold uppercase tracking-[.2em] shadow-sm backdrop-blur">
-              <Sparkles className="h-4 w-4 text-[#ffe36e]" /> Sua festa começa aqui
-            </span>
-            <p className="mt-7 font-script text-4xl text-[#ffe6a6] md:text-5xl">Celebre cada detalhe!</p>
-            <h1 className="mt-2 max-w-2xl font-display text-5xl font-extrabold leading-[.98] tracking-tight text-white md:text-7xl">
-              O convite perfeito para um momento <span className="text-[#ffe36e]">inesquecível.</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-white/90 md:text-lg">
-              Encante seus convidados antes mesmo da festa começar. Escolha seu tema e tenha um convite digital feito para celebrar!
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/catalogo" className="inline-flex items-center gap-2 rounded-full bg-[#ffe36e] px-7 py-4 text-sm font-extrabold text-[#54205e] shadow-xl transition hover:-translate-y-1 hover:shadow-2xl">
-                ESCOLHA SEU CONVITE <ArrowRight className="h-4 w-4" />
-              </Link>
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/10 px-5 py-4 text-sm font-semibold text-white"><Heart className="h-4 w-4 text-[#ffe36e]" /> Feito para sua comemoração</span>
-            </div>
-            <div className="mt-8 flex items-center gap-2 text-sm font-medium text-white/85"><Star className="h-4 w-4 fill-[#ffe36e] text-[#ffe36e]" /><Star className="h-4 w-4 fill-[#ffe36e] text-[#ffe36e]" /><Star className="h-4 w-4 fill-[#ffe36e] text-[#ffe36e]" /><Star className="h-4 w-4 fill-[#ffe36e] text-[#ffe36e]" /><Star className="h-4 w-4 fill-[#ffe36e] text-[#ffe36e]" /> Um toque especial em cada detalhe</div>
-          </div>
-          <div className="relative mx-auto flex w-full max-w-[470px] items-center justify-center py-5">
-            <div className="absolute right-3 top-3 flex h-16 w-16 rotate-12 items-center justify-center rounded-2xl bg-[#ffe36e] text-[#71317b] shadow-xl"><PartyPopper className="h-8 w-8" /></div>
-            <div className="absolute bottom-5 left-0 flex h-14 w-14 -rotate-12 items-center justify-center rounded-full bg-[#58d9d0] text-[#54205e] shadow-xl"><Sparkles className="h-7 w-7" /></div>
-            <div className="relative w-[78%] rotate-[-5deg] rounded-[2rem] border-[8px] border-white/90 bg-white p-3 shadow-2xl">
-              <div className="overflow-hidden rounded-[1.35rem] bg-white">
-                <img src={blueyInvite.url} alt="Convite Bluey da Helena, 5 anos — 23/05 às 16h30 no Salão de Festas Doce Infância" fetchPriority="high" decoding="async" className="block h-auto w-full" />
-              </div>
-            </div>
-            <div className="absolute -left-[7%] top-10 w-[31%] -rotate-[8deg] rounded-2xl border-4 border-white bg-gradient-to-br from-[#fff1a8] to-[#ff8bb8] p-3 text-center text-[#69315e] shadow-2xl">
-              <Heart className="mx-auto h-7 w-7 fill-[#e84b8a] text-[#e84b8a]" />
-              <p className="mt-2 font-display text-xl font-bold">Feito com carinho</p>
-              <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider">Para celebrar!</p>
-            </div>
-          </div>
+      <section aria-label="Destaques da Samara Studio Art's" className="relative mx-auto w-full overflow-hidden bg-[#fff7f5]">
+        <Link to="/catalogo" aria-label={activeBanner === 0 ? "Ver convites digitais" : "Ver convites cinematográficos"} className="block">
+          <img src={banners[activeBanner]} alt={activeBanner === 0 ? "Convites digitais: práticos, modernos e encantadores" : "Convites cinematográficos: animados, em vídeo e encantadores"} fetchPriority="high" decoding="async" className="block h-auto w-full object-contain" />
+        </Link>
+        <button type="button" aria-label="Banner anterior" onClick={() => setActiveBanner((current) => (current + banners.length - 1) % banners.length)} className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-[#a65f72] shadow-lg transition hover:bg-white md:left-6 md:h-12 md:w-12"><ChevronLeft className="h-6 w-6" /></button>
+        <button type="button" aria-label="Próximo banner" onClick={() => setActiveBanner((current) => (current + 1) % banners.length)} className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-[#a65f72] shadow-lg transition hover:bg-white md:right-6 md:h-12 md:w-12"><ChevronRight className="h-6 w-6" /></button>
+        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-white/75 px-3 py-2 shadow-sm">
+          {banners.map((_, index) => <button key={index} type="button" aria-label={index === 0 ? "Mostrar convites digitais" : "Mostrar convites cinematográficos"} aria-current={activeBanner === index} onClick={() => setActiveBanner(index)} className={`h-2.5 rounded-full transition-all ${activeBanner === index ? "w-7 bg-[#c77e8e]" : "w-2.5 bg-[#d9b9bd]"}`} />)}
         </div>
-        <div className="absolute bottom-0 left-0 h-3 w-full bg-gradient-to-r from-[#ffe36e] via-[#ffb1d1] to-[#5de0d4]" />
       </section>
 
       <section className="mx-auto max-w-6xl px-5 pt-10"><form onSubmit={(event) => { event.preventDefault(); window.location.href = "/catalogo?busca=" + encodeURIComponent(homeSearch.trim()); }} className="mx-auto flex max-w-2xl items-center gap-3 rounded-full border border-[#efd9e8] bg-white p-2 pl-5 shadow-md"><Search className="h-5 w-5 shrink-0 text-primary"/><input value={homeSearch} onChange={(event) => setHomeSearch(event.target.value)} placeholder="Pesquise por convite, tema ou personagem..." aria-label="Pesquisar convites" className="min-w-0 flex-1 bg-transparent py-2 text-sm outline-none"/><button type="submit" className="rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">Buscar</button></form></section>
