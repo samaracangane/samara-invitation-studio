@@ -44,6 +44,12 @@ async function checkout(eventDetails?: unknown, whatsapp = "11 99999-9999") {
 }
 
 describe("create-checkout regression", () => {
+  it("routes new purchases through Wiapy rather than Asaas", async () => {
+    const { response, inserted } = await checkout({ celebrantName: "Samara" });
+    expect(response.status).toBe(200);
+    expect(inserted?.['payment_provider']).toBe('wiapy');
+    expect(inserted?.['provider_checkout_id']).toBe('test-checkout');
+  });
   it("creates an order with the submitted party details instead of throwing a ReferenceError", async () => {
     const details = { celebrantName: "Samara", eventDate: "2026-12-20", eventTime: "18:00", location: "Salão" };
     const { response, inserted } = await checkout(details);

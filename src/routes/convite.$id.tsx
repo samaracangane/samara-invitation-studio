@@ -6,9 +6,7 @@ import { SiteLayout } from "@/components/SiteLayout";
 import { InviteCanvas } from "@/components/InviteCanvas";
 import { mapSupabaseInvite } from "@/data/invites";
 import { supabase } from "@/lib/supabase";
-import { useServerFn } from "@tanstack/react-start";
-import { createAsaasCheckout } from "@/lib/asaas.functions";
-import { asaasCheckoutSchema } from "@/lib/asaas-checkout-schema";
+import { createWiapyCheckout, wiapyCheckoutSchema } from "@/lib/wiapy-checkout";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/convite/$id")({
@@ -41,9 +39,6 @@ export const Route = createFileRoute("/convite/$id")({
 
 function InviteProduct() {
   const { invite } = Route.useLoaderData();
-  const createCheckout = useServerFn(createAsaasCheckout);
-  const [customerName, setCustomerName] = useState("");
-  const [customerCpfCnpj, setCustomerCpfCnpj] = useState("");
   const [customerEmail, setCustomerEmail] = useState("");
   const [customerWhatsapp, setCustomerWhatsapp] = useState("");
   const [selectedImage, setSelectedImage] = useState(invite.image);
@@ -62,23 +57,8 @@ function InviteProduct() {
     setBusy(true);
     setNotice("");
     try {
-      // Persist the same reference before requesting a charge, including on retries.
-      const storageKey = "samara-asaas-pending:" + invite.id;
-      let credentials: { orderId: string; accessToken: string } | null = null;
-      try {
-        const raw = localStorage.getItem(storageKey);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const valid = asaasCheckoutSchema.pick({ orderId: true, accessToken: true }).safeParse(parsed);
-          if (valid.success) credentials = valid.data;
-        }
-      } catch { /* Replace invalid local data, never a valid pending reference. */ }
-      if (!credentials) credentials = { orderId: crypto.randomUUID(), accessToken: Array.from(crypto.getRandomValues(new Uint8Array(32)), b => b.toString(16).padStart(2, "0")).join("") };
-      const validated = asaasCheckoutSchema.safeParse({
-        ...credentials,
+      const validated = wiapyCheckoutSchema.safeParse({
         inviteSlug: invite.id,
-        customerName,
-        customerCpfCnpj,
         customerEmail: customerEmail.trim().toLowerCase(),
         customerWhatsapp: customerWhatsapp.trim(),
         eventDetails: {
@@ -92,14 +72,13 @@ function InviteProduct() {
         },
       });
       if (!validated.success) { setNotice(validated.error.issues[0]?.message ?? "Confira os dados do pedido."); return; }
-      const saved = { ...credentials, inviteId: invite.id, provider: "asaas" };
-      localStorage.setItem(storageKey, JSON.stringify(credentials));
-      localStorage.setItem("samara-order:" + credentials.orderId, JSON.stringify(saved));
+      const data = await createWiapyCheckout(validated.data);
+      const saved = { ...data, inviteId: invite.id, provider: "wiapy" };
+      localStorage.setItem("samara-order:" + data.orderId, JSON.stringify(saved));
       localStorage.setItem("samara-last-order", JSON.stringify(saved));
-      const data = await createCheckout({ data: validated.data });
       window.location.assign(data.checkoutUrl);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Não foi possível abrir o pagamento Asaas. Tente novamente.");
+      setNotice(error instanceof Error ? error.message : "Não foi possível abrir o pagamento Wiapy. Tente novamente.");
     } finally { setBusy(false); }
   }
 
@@ -165,12 +144,6 @@ function InviteProduct() {
                 <label className="block text-sm font-semibold">WhatsApp com DDD *
                   <input required type="tel" inputMode="tel" autoComplete="tel" value={customerWhatsapp} onChange={(event) => setCustomerWhatsapp(event.target.value)} maxLength={20} placeholder="(11) 99999-9999" className="mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"/><span className="mt-1 block text-xs text-muted-foreground">Obrigatório para contato sobre seu pedido.</span>
                 </label>
-                <label className="block text-sm font-semibold">Seu nome completo *
-                  <input required autoComplete="name" value={customerName} onChange={event => setCustomerName(event.target.value)} maxLength={120} className="mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:border-primary"/>
-                </label>
-                <label className="block text-sm font-semibold">CPF ou CNPJ *
-                  <input required inputMode="numeric" value={customerCpfCnpj} onChange={event => setCustomerCpfCnpj(event.target.value)} maxLength={18} className="mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:border-primary"/>
-                </label>
                 <label className="block text-sm font-semibold">Seu e-mail *
                   <input required type="email" value={customerEmail} onChange={(event) => setCustomerEmail(event.target.value)} placeholder="voce@exemplo.com" className="mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"/><span className="mt-1 block text-xs text-muted-foreground">E-mail para acompanhar seu pedido.</span>
                 </label>
@@ -178,7 +151,7 @@ function InviteProduct() {
               <Button type="button" onClick={startCheckout} disabled={busy} className="mt-4 h-auto w-full rounded-full px-5 py-3.5">
                 <CreditCard className="h-4 w-4"/>{busy ? "Preparando pagamento..." : "Comprar e personalizar"}
               </Button>
-              <p className="mt-2 text-center text-xs text-muted-foreground">Pagamento seguro pelo Asaas · Pix ou cartão de crédito</p>
+              <p className="mt-2 text-center text-xs text-muted-foreground">Pagamento seguro pela Wiapy</p>
               {notice && <p role="status" className="mt-3 rounded-xl bg-muted p-3 text-xs leading-5 text-foreground">{notice}</p>}
             </div>
           </section>

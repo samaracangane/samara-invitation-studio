@@ -4,9 +4,10 @@ import { useServerFn } from '@tanstack/react-start';
 import { CheckCircle2, Clock3, RefreshCw, XCircle } from 'lucide-react';
 import { getPaymentStatus } from '@/lib/asaas.functions';
 import { orderAccessSchema } from '@/lib/asaas-checkout-schema';
+import { getWiapyOrderStatus } from '@/lib/wiapy-checkout';
 import { Button } from '@/components/ui/button';
 
-type SavedOrder = { orderId: string; accessToken: string; inviteId: string };
+type SavedOrder = { orderId: string; accessToken: string; inviteId: string; provider: 'wiapy' | 'asaas'; checkoutUrl?: string };
 type OrderState = { status: string; inviteId: string; inviteName: string; amountCents: number; checkoutUrl: string | null };
 
 export const Route = createFileRoute('/retorno')({
@@ -34,7 +35,7 @@ function ReturnPage() {
       if (!raw) { setMessage('Não encontramos um pedido salvo neste navegador.'); return; }
       const parsed = JSON.parse(raw);
       const access = orderAccessSchema.parse(parsed);
-      setSaved({ ...access, inviteId: typeof parsed.inviteId === 'string' ? parsed.inviteId : '' });
+      setSaved({ ...access, inviteId: typeof parsed.inviteId === 'string' ? parsed.inviteId : '', provider: parsed.provider === 'asaas' ? 'asaas' : 'wiapy', ...(typeof parsed.checkoutUrl === 'string' ? { checkoutUrl: parsed.checkoutUrl } : {}) });
     } catch { setMessage('Não foi possível recuperar os dados deste pedido.'); }
   }, []);
 
@@ -48,7 +49,7 @@ function ReturnPage() {
       if (running) return;
       running = true;
       try {
-        const result = await checkPayment({ data: { orderId: current.orderId, accessToken: current.accessToken, manual: false } });
+        const result = current.provider === 'wiapy' ? await getWiapyOrderStatus(current) : await checkPayment({ data: { orderId: current.orderId, accessToken: current.accessToken, manual: false } });
         if (!alive) return;
         setOrder(result);
         if (result.status !== 'pending') { setPolling(false); if (interval) clearInterval(interval); }
@@ -67,7 +68,7 @@ function ReturnPage() {
     if (!saved || busy) return;
     setBusy(true);
     try {
-      const result = await checkPayment({ data: { ...saved, manual: true } });
+      const result = saved.provider === 'wiapy' ? await getWiapyOrderStatus(saved) : await checkPayment({ data: { orderId: saved.orderId, accessToken: saved.accessToken, manual: true } });
       setOrder(result);
       setMessage(statusMessage(result.status));
       if (result.status === 'approved') localStorage.removeItem('samara-asaas-pending:' + result.inviteId);
@@ -86,7 +87,7 @@ function ReturnPage() {
       {paid && <Button asChild className="mt-6 h-auto w-full py-3"><Link to="/minha-conta">Acompanhar meu convite</Link></Button>}
       {order?.status === 'pending' && order.checkoutUrl && <Button asChild variant="outline" className="mt-4 h-auto w-full py-3"><a href={order.checkoutUrl}>Voltar ao pagamento</a></Button>}
       {!paid && <Button onClick={() => void checkManually()} disabled={busy || !saved} className="mt-4 h-auto w-full py-3"><RefreshCw size={16} className={busy ? 'animate-spin' : ''}/>{busy ? 'Consultando...' : 'Já paguei, verificar'}</Button>}
-      {saved && order?.status === 'pending' && !polling && <p className="mt-3 text-xs text-muted-foreground">A confirmação do pagamento será atualizada automaticamente assim que o Asaas enviar a confirmação.</p>}
+      {saved && order?.status === 'pending' && !polling && <p className="mt-3 text-xs text-muted-foreground">O status será atualizado assim que recebermos a confirmação do pagamento.</p>}
       <Link to="/" className="mt-5 inline-flex text-sm text-primary underline">Voltar à loja</Link>
     </section>
   </main>;

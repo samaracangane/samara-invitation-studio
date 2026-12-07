@@ -13,3 +13,4 @@
 - Asaas charges are matched by order reference and confirmed transactionally in PostgreSQL; this prevents duplicate delivery and incorrect release on retries.
 - The checkout input schema is shared between browser and server, and the browser persists order credentials before requesting a charge; this validates consistently and reuses the reference on retries.
 - App server functions attach the session from the same Supabase browser client used by the admin pages; this keeps authenticated payment actions authorized without exposing credentials.
+- The browser payment adapter calls the existing Wiapy checkout and order-status functions; the return page dispatches by the saved provider so historical Asaas purchases remain readable.

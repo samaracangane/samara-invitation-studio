@@ -1,6 +1,4 @@
-# Troca de pagamento
-- [ ] Corrigir botão de compra e consulta do Asaas e verificar sem emitir cobranças reais.
-- [ ] Substituir checkout e painel Wiapy por Asaas, preservando pedidos antigos.
-- [ ] Confirmar pagamentos por consulta e webhook seguro.
-- [ ] Preparar reconciliação diária e ativação após publicação.
-- [ ] Validar alterações sem criar cobranças reais.
+# Voltar pagamento pela Wiapy
+- [x] Direcionar novas compras para a Wiapy e restaurar o painel de ofertas.
+- [x] Preservar a consulta dos pedidos anteriores do Asaas.
+- [x] Validar a abertura do pagamento Wiapy e a leitura do pedido pendente, sem pagar; 15 testes passaram. Painel autenticado e confirmação após pagamento não foram verificados.
